@@ -1,99 +1,89 @@
-
----
-
 # WarrantyBMW
 
-## Project Overview
+**In-house warranty and technical-campaign system for the official BMW and Rolls-Royce importer in Ukraine (AWT Bavaria Ltd., Kyiv), 2004–2017.**
 
-**WarrantyBMW** is a large-scale project aimed at automating the processing of BMW warranty claims and technical campaigns. The project consists of multiple modules, including dealer warranty processing workstations and technical campaign automation tools. Проект разрабатывался для внутреннего использования с русскоязычным интерфейсом. The repository will be populated progressively as the codebase is cleaned and translated.
+Designed, built and maintained by Oleh Bondarenko, the importer's warranty engineer, alongside his daily warranty work. Built with MS Access and VBA, integrated with MS Excel, Word and Outlook.
 
----
-
-## Repository Structure
-
-- **/bmwActionTbl/** – Automation module for handling BMW **Technical Campaigns**.
-  - `bmwActionTbl.mdb` – Supporting database for processing technical campaigns.
-  - `/Modules/` – VBA modules exported from the database.
-  - `/Forms/` – Screenshots of key forms.
-  - `README.md` – Description of the database structure, key features, and list of included modules.
-
-- **/WarrantyWorkPlaceN/** – Workstation for specialists handling dealer warranty claims (Ukraine).
-  - `WarrantyWkstN.mdb` – Primary database file.
-  - `/Modules/` – Exported VBA modules (only completed ones, e.g., `dgPathGlgl`, `frFileSearch`).
-  - `/Forms/` – Screenshots of relevant forms.
-  - `README.md` – Description of features, forms, and included modules.
-
-- **/WarrantyWorkPlaceM/** – Workstation for specialists handling dealer warranty claims (Kyiv).
-  - `WarrantyWkstM.mdb` – Primary database file.
-  - `/Modules/` – Exported VBA modules (only completed ones, e.g., `dgPathGlgl`, `frFileSearch`).
-  - `/Forms/` – Screenshots of relevant forms.
-  - `README.md` – Description of features, forms, and included modules.
-
-- **/WarrantyWorkPlaceA/** – Workstation for the warranty engineer - database administrator.
-  - `WarrantyWkstA.mdb` – Primary database file.
-  - `/Modules/` – Exported VBA modules (only completed ones, e.g., `dgPathGlgl`, `frFileSearch`).
-  - `/Forms/` – Screenshots of relevant forms.
-  - `README.md` – Description of features, forms, and included modules.
-
-- **/sharedLibrary/** – Common library used across multiple projects.
-  - `README.md` – Documentation explaining the purpose of `libOB.mda`. The library is still in development and will be included once ready.
-
-- **README.md (Main)** – This document, providing an overview of all projects, their structure, and setup instructions.
+| | |
+|---|---|
+| Dealers served | up to 21 dealer workshops |
+| Warranty claims | on average 330–550 per month, peaks up to 727 |
+| Warranty reimbursements | approx. €1–2.3 million per year |
+| In production | 2004–2017, extended continuously |
 
 ---
 
-## Current Status
+## What the system did
 
-At present, only the **TechnicalCampaigns** module has been uploaded, and partial infrastructure has been created for **WarrantyWorkPlaceN**. The repository will be updated progressively as more components are prepared.
+The system covered the full warranty data flow **dealer → importer → BMW AG → manufacturer response → dealer settlement**:
 
-### **TechnicalCampaigns Module**
-The **TechnicalCampaigns** module automates BMW **Technical Campaigns**, handling:
-- **Customer notifications.**
-- **Parts ordering and delivery tracking.**
-- **Campaign initiation and processing.**
+1. **Claim import.** Dealers submitted claims as Excel forms. One click imported them into the importer's database, with field validation and a first plausibility check. The import itself takes seconds. Only a visual check and specialist comments remain manual. Typing and format errors from manual entry are gone.
+2. **Weekly submission to BMW.** The system generates the encrypted weekly batch file in BMW's required layout (`GLGLGL20`) for upload to BMW's warranty system. This replaced manual re-entry of every claim on the manufacturer's website.
+3. **Manufacturer response.** It imports BMW's response file (.csv) with approved, returned and suspended claims, line by line for labour and parts, and matches the results to each dealer automatically. Rejected positions can be copied into a new claim for resubmission in one click.
+4. **Reconciliation.** It detects and resolves discrepancies in labour values (AW) and parts quantities, and imports BMW credit notes.
+5. **Dealer settlement.** It produces print-ready, multi-page reimbursement invoices and dealer statistics. Outlook e-mails to each dealer are generated with recipient, subject, text and attachments filled in, so only "Send" is left.
+6. **BMW Service Inclusive (BSI).** It produces compensation reports, recalculating parts and material prices at the current EUR exchange rate.
+7. **Data quality.** It validates and corrects VINs, checks mandatory fields, ensures order numbers are unique, warns on implausible repair dates and logs which user changed what and when.
+8. **Integrations.** It reads data from the workshop DMS "AutoPlus", performs file-based import of ICS data and CSV import from dealer systems.
 
-For detailed documentation, refer to `TechnicalCampaigns/README.md`.
+### Technical Campaigns module (from 2008)
 
-### **Warranty Processing Workstations**
-The main warranty processing database is split into three workstations:
-- **WarrantyWorkPlaceN** – Handling dealer warranty claims (Ukraine).
-- **WarrantyWorkPlaceM** – Handling dealer warranty claims (Kyiv).
-- **WarrantyWorkPlaceA** – Lead administrator workstation for managing the database.
-
-These workstations are still in progress and will be added once modules and forms are ready.
-
----
-
-## Setup Instructions
-
-### **Requirements**
-- **Microsoft Access** (MS Office XP or later recommended)
-- **Microsoft Office VBA support enabled**
-- Ensure necessary **VBA references** are enabled (Alt+F11 > Tools > References):
-  - Microsoft DAO 3.6 Object Library
-  - Microsoft ActiveX Data Objects (ADO)
-  - Microsoft Scripting Runtime
-  - Microsoft Office Object Library
-  - Microsoft Word Object Library
-  - Custom Library: `libOB.mda` (when available)
-
-### **How to Open the Project**
-1. Download the required **.mdb** file from the repository.
-2. Place it in a **trusted location** in MS Access settings.
-3. Open the database in **MS Access**.
-4. Run the main form **frTA** (for Technical Campaigns) or relevant forms for Warranty Processing.
-
-For module-specific instructions, refer to the README files inside each subfolder.
+- Registers a new campaign with its description, affected models and vehicles, including vehicles in the importer's stock.
+- Calculates the parts required per vehicle and in total, generates parts orders (Word + Outlook) and tracks deliveries.
+- Generates customer notification letters via Word mail merge with personalised salutations, and stores scans of postal delivery receipts in the database, giving the importer legal evidence.
+- Sends a weekly completion report per dealer.
 
 ---
 
-## Future Plans
-- **Complete the translation of all modules and UI elements.**
-- **Gradually upload more components** of the warranty processing system.
-- **Finalize the shared library (********`libOB.mda`********).**
-- **Provide detailed documentation** for each module.
+## Screenshots
 
-This repository is a **work in progress**, and updates will be made as components become ready.
+The user interface is in Russian, as it was built for internal use. The screenshots carry English annotations.
 
-For more details, refer to the respective `README.md` files in each subdirectory.
+**Warranty claim form (lead specialist workstation)**
+![Warranty claim main form](WarrantyWorkPlace1%20/Forms/0_MainForm.jpg)
 
+**Technical Campaigns – main form**
+![Technical Campaigns main form](TechnicalCampaigns/Forms/1_TechnicalCampaignsMainForm.jpg)
+
+More screenshots: [`WarrantyWorkPlace1 /Forms`](WarrantyWorkPlace1%20/Forms) · [`TechnicalCampaigns/Forms`](TechnicalCampaigns/Forms)
+
+---
+
+## Architecture
+
+- **Multi-user MS Access solution** with separate workstations:
+  - warranty specialist – dealer claims (Ukraine)
+  - warranty specialist – dealer claims (Kyiv)
+  - lead warranty engineer / database administrator
+- **Shared VBA library** `libOB.mda` (progress meter and common routines), used across all workstations. It is not published yet.
+- **VBA** with form modules, standard modules, class modules and custom events. Office automation (Word mail merge and templates, Outlook e-mail). DAO/ADO data access.
+
+---
+
+## Repository contents
+
+| Folder | Content | Status |
+|---|---|---|
+| [`TechnicalCampaigns/`](TechnicalCampaigns) | `bmwActionTbl.mdb`, Word templates, exported VBA modules, form screenshots, own [README](TechnicalCampaigns/README.md) | published |
+| [`WarrantyWorkPlace1 /`](WarrantyWorkPlace1%20) | exported VBA modules of the main claim form and its dialogs, form screenshots | partly published (no database file) |
+| further workstations, `libOB.mda` | — | not published |
+
+The published code is an excerpt: over 4,500 lines of VBA. Module headers were documented in English for this repository. Some inline comments are still in Russian.
+
+---
+
+## How to open
+
+Requirements: Microsoft Access (Office XP or later) with VBA enabled.
+
+1. Download `TechnicalCampaigns/bmwActionTbl.mdb` together with the Word files in the same folder.
+2. Place the folder in a trusted location in MS Access.
+3. Enable the references listed in [TechnicalCampaigns/README.md](TechnicalCampaigns/README.md) (Alt+F11 → Tools → References).
+4. Open the database. The main form `frTA` starts automatically.
+
+---
+
+## Author
+
+**Oleh Bondarenko** – Ingenieur (Ingenieurkammer Niedersachsen), warranty engineer with 20+ years in automotive aftersales (BMW, Rolls-Royce, Land Rover, Jaguar).
+Contact: ob080270@gmail.com · Wilhelmshaven, Germany
